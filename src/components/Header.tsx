@@ -95,7 +95,7 @@ export default function Header() {
           <Link 
             href="/" 
             onClick={handleHomeClick}
-            className="flex items-center group shrink-0 cursor-pointer mr-8 lg:mr-12"
+            className="flex items-center group shrink-0 cursor-pointer mr-2 sm:mr-8 lg:mr-12"
             title="Step-Up Career Home"
           >
             <Image 

@@ -441,32 +441,32 @@ Please connect with our team to discuss engagement models.`;
             >
               <div className="rounded-2xl border border-border-main bg-bg-card/90 shadow-2xl backdrop-blur-xl overflow-hidden">
                 {/* Simulator Header & Tab Switcher */}
-                <div className="px-5 py-4 border-b border-border-main bg-bg-main/60 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-400/80"></div>
-                    <div className="w-3 h-3 rounded-full bg-amber-400/80"></div>
-                    <div className="w-3 h-3 rounded-full bg-emerald-400/80"></div>
-                    <span className="text-xs font-mono text-text-body/70 ml-2 font-semibold">operations_console.sh</span>
+                <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-border-main bg-bg-main/60 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-400/80 shrink-0"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80 shrink-0"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80 shrink-0"></div>
+                    <span className="text-[11px] sm:text-xs font-mono text-text-body/70 ml-1 font-semibold truncate max-w-[130px] sm:max-w-none">operations_console.sh</span>
                   </div>
 
-                  <div className="flex rounded-lg bg-bg-main p-1 border border-border-main text-xs font-semibold">
+                  <div className="flex rounded-lg bg-bg-main p-0.5 sm:p-1 border border-border-main text-[11px] sm:text-xs font-semibold shrink-0">
                     <button 
                       onClick={() => setHeroTab("ai-data")}
-                      className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${heroTab === "ai-data" ? "bg-brand-accent text-white shadow-sm" : "text-text-body hover:text-text-heading"}`}
+                      className={`px-2.5 sm:px-3 py-1 rounded-md transition-all flex items-center gap-1 sm:gap-1.5 ${heroTab === "ai-data" ? "bg-brand-accent text-white shadow-sm" : "text-text-body hover:text-text-heading"}`}
                     >
-                      <Database size={13} /> AI Data
+                      <Database size={12} className="sm:w-[13px] sm:h-[13px]" /> AI Data
                     </button>
                     <button 
                       onClick={() => setHeroTab("workforce")}
-                      className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${heroTab === "workforce" ? "bg-brand-accent text-white shadow-sm" : "text-text-body hover:text-text-heading"}`}
+                      className={`px-2.5 sm:px-3 py-1 rounded-md transition-all flex items-center gap-1 sm:gap-1.5 ${heroTab === "workforce" ? "bg-brand-accent text-white shadow-sm" : "text-text-body hover:text-text-heading"}`}
                     >
-                      <Users size={13} /> Workforce
+                      <Users size={12} className="sm:w-[13px] sm:h-[13px]" /> Workforce
                     </button>
                   </div>
                 </div>
 
                 {/* Simulator Content Area */}
-                <div className="p-6">
+                <div className="p-4 sm:p-6">
                   <AnimatePresence mode="wait">
                     {heroTab === "ai-data" ? (
                       <motion.div 
@@ -475,40 +475,40 @@ Please connect with our team to discuss engagement models.`;
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.3 }}
-                        className="space-y-6"
+                        className="space-y-4 sm:space-y-6"
                       >
                         {/* Status bar */}
-                        <div className="flex items-center justify-between pb-3 border-b border-border-main/60">
-                          <div>
+                        <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2 pb-3 border-b border-border-main/60">
+                          <div className="min-w-0">
                             <span className="text-[10px] uppercase font-bold text-brand-accent tracking-wider block">Live Workflow Pipeline</span>
-                            <h3 className="text-base font-bold text-text-heading font-heading">Human-in-the-Loop Data Lifecycle</h3>
+                            <h3 className="text-sm sm:text-base font-bold text-text-heading font-heading leading-snug">Human-in-the-Loop Data Lifecycle</h3>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center gap-1.5">
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
                             <Activity size={12} className="animate-spin" /> Live Pipeline
                           </span>
                         </div>
 
                         {/* Interactive Step Navigator */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
                           {pipelineSteps.map((step, idx) => (
                             <button
                               key={idx}
                               onClick={() => setActivePipelineStep(idx)}
-                              className={`p-2.5 rounded-xl border text-left transition-all ${activePipelineStep === idx ? "border-brand-accent bg-brand-accent/10 shadow-sm" : "border-border-main bg-bg-main hover:border-brand-accent/40"}`}
+                              className={`p-2 sm:p-2.5 rounded-xl border text-left transition-all min-w-0 ${activePipelineStep === idx ? "border-brand-accent bg-brand-accent/10 shadow-sm" : "border-border-main bg-bg-main hover:border-brand-accent/40"}`}
                             >
-                              <span className="text-[10px] font-bold text-text-body block">Step 0{idx + 1}</span>
-                              <span className="text-xs font-bold text-text-heading truncate block">{step.tag}</span>
+                              <span className="text-[9px] sm:text-[10px] font-bold text-text-body block">Step 0{idx + 1}</span>
+                              <span className="text-[11px] sm:text-xs font-bold text-text-heading block leading-snug break-words">{step.tag}</span>
                             </button>
                           ))}
                         </div>
 
                         {/* Active Step Visual Canvas */}
-                        <div className="p-4 rounded-xl bg-bg-main border border-border-main/80 space-y-3">
-                          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5">
-                            <span className="px-2 py-0.5 rounded bg-brand-accent text-white text-[11px] font-bold">
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-bg-main border border-border-main/80 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] sm:text-[11px] font-bold">
                               {pipelineSteps[activePipelineStep].title}
                             </span>
-                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span className="text-[11px] sm:text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                               {pipelineSteps[activePipelineStep].metric}
                             </span>
                           </div>
@@ -517,27 +517,27 @@ Please connect with our team to discuss engagement models.`;
                             {pipelineSteps[activePipelineStep].desc}
                           </p>
 
-                          <div className="pt-2 border-t border-border-main/60 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-[11px] font-mono text-text-body/70">
-                            <span className="truncate">{pipelineSteps[activePipelineStep].telemetry}</span>
-                            <span className="px-2 py-0.5 rounded bg-bg-card border border-border-main text-text-heading font-semibold shrink-0">
+                          <div className="pt-2.5 border-t border-border-main/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-text-body/70">
+                            <span className="break-words leading-relaxed">{pipelineSteps[activePipelineStep].telemetry}</span>
+                            <span className="self-start sm:self-auto px-2 py-0.5 rounded bg-bg-card border border-border-main text-text-heading font-semibold shrink-0 text-[10px] sm:text-[11px]">
                               {pipelineSteps[activePipelineStep].sampleBadge}
                             </span>
                           </div>
                         </div>
 
                         {/* Highlights summary */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
-                          <div className="p-2.5 rounded-lg bg-bg-main border border-border-main">
-                            <span className="text-[10px] text-text-body block uppercase font-bold">Modality</span>
-                            <span className="text-xs font-bold text-text-heading">CV • NLP • Multimodal</span>
+                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-xs">
+                          <div className="p-2 sm:p-2.5 rounded-lg bg-bg-main border border-border-main flex flex-col justify-center">
+                            <span className="text-[9px] sm:text-[10px] text-text-body block uppercase font-bold">Modality</span>
+                            <span className="text-[10px] sm:text-xs font-bold text-text-heading block leading-tight mt-0.5">CV • NLP • Multi</span>
                           </div>
-                          <div className="p-2.5 rounded-lg bg-bg-main border border-border-main">
-                            <span className="text-[10px] text-text-body block uppercase font-bold">Quality Standard</span>
-                            <span className="text-xs font-bold text-brand-accent">Double-Pass QA</span>
+                          <div className="p-2 sm:p-2.5 rounded-lg bg-bg-main border border-border-main flex flex-col justify-center">
+                            <span className="text-[9px] sm:text-[10px] text-text-body block uppercase font-bold">Quality Standard</span>
+                            <span className="text-[10px] sm:text-xs font-bold text-brand-accent block leading-tight mt-0.5">Double-Pass QA</span>
                           </div>
-                          <div className="p-2.5 rounded-lg bg-bg-main border border-border-main">
-                            <span className="text-[10px] text-text-body block uppercase font-bold">Turnaround</span>
-                            <span className="text-xs font-bold text-text-heading">Strict SLA</span>
+                          <div className="p-2 sm:p-2.5 rounded-lg bg-bg-main border border-border-main flex flex-col justify-center">
+                            <span className="text-[9px] sm:text-[10px] text-text-body block uppercase font-bold">Turnaround</span>
+                            <span className="text-[10px] sm:text-xs font-bold text-text-heading block leading-tight mt-0.5">Strict SLA</span>
                           </div>
                         </div>
                       </motion.div>
@@ -548,20 +548,20 @@ Please connect with our team to discuss engagement models.`;
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.3 }}
-                        className="space-y-6"
+                        className="space-y-4 sm:space-y-6"
                       >
-                        <div className="flex items-center justify-between pb-3 border-b border-border-main/60">
-                          <div>
+                        <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2 pb-3 border-b border-border-main/60">
+                          <div className="min-w-0">
                             <span className="text-[10px] uppercase font-bold text-brand-accent tracking-wider block">Enterprise Sourcing Network</span>
-                            <h3 className="text-base font-bold text-text-heading font-heading">High-Velocity Workforce Sourcing</h3>
+                            <h3 className="text-sm sm:text-base font-bold text-text-heading font-heading leading-snug">High-Velocity Workforce Sourcing</h3>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                          <span className="px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
                             <Zap size={12} /> 48h SLA
                           </span>
                         </div>
 
                         {/* Sourcing Hubs Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                           <div className="p-3 rounded-xl bg-bg-main border border-border-main flex items-start gap-2.5">
                             <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-brand-accent flex items-center justify-center shrink-0">
                               <Cpu size={16} />
@@ -604,9 +604,9 @@ Please connect with our team to discuss engagement models.`;
                         </div>
 
                         {/* Bottom SLA guarantee box */}
-                        <div className="p-4 rounded-xl bg-bg-main border border-border-main flex items-center justify-between text-xs">
+                        <div className="p-3 sm:p-4 rounded-xl bg-bg-main border border-border-main flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                           <div className="flex items-center gap-2">
-                            <ShieldCheck className="text-emerald-500" size={18} />
+                            <ShieldCheck className="text-emerald-500 shrink-0" size={18} />
                             <div>
                               <span className="font-bold text-text-heading block">Pre-Screened Candidates Only</span>
                               <span className="text-[11px] text-text-body">Verified credentials & background check</span>
@@ -614,7 +614,7 @@ Please connect with our team to discuss engagement models.`;
                           </div>
                           <Link 
                             href="/services" 
-                            className="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1"
+                            className="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1 self-start sm:self-auto shrink-0"
                           >
                             <span>View Sectors</span> &rarr;
                           </Link>
@@ -702,19 +702,19 @@ Please connect with our team to discuss engagement models.`;
           {/* Pillar A: AI Data Operations Cards */}
           {(selectedPillar === "all" || selectedPillar === "ai-data") && (
             <div className="mb-16">
-              <div className="flex items-center justify-between mb-8 pb-3 border-b border-border-main">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 pb-3 border-b border-border-main">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-brand-accent/10 text-brand-accent flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-brand-accent/10 text-brand-accent flex items-center justify-center shrink-0">
                     <Database size={16} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-text-heading font-heading">Pillar A — AI Data Operations</h3>
+                    <h3 className="text-lg sm:text-xl font-bold text-text-heading font-heading">Pillar A — AI Data Operations</h3>
                     <p className="text-xs text-text-body">Human-in-the-loop data collection, annotation, and validation workflows</p>
                   </div>
                 </div>
                 <Link 
                   href="/ai-data" 
-                  className="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1 self-start sm:self-auto shrink-0"
                 >
                   <span>View Dedicated AI Data Page</span> &rarr;
                 </Link>
@@ -786,19 +786,19 @@ Please connect with our team to discuss engagement models.`;
           {/* Pillar B: Workforce & Talent Solutions Cards */}
           {(selectedPillar === "all" || selectedPillar === "workforce") && (
             <div>
-              <div className="flex items-center justify-between mb-8 pb-3 border-b border-border-main">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 pb-3 border-b border-border-main">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                     <Users size={16} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-text-heading font-heading">Pillar B — Talent & Workforce Solutions</h3>
+                    <h3 className="text-lg sm:text-xl font-bold text-text-heading font-heading">Pillar B — Talent & Workforce Solutions</h3>
                     <p className="text-xs text-text-body">Permanent recruitment, bulk hiring drives, and project staffing across India</p>
                   </div>
                 </div>
                 <Link 
                   href="/services" 
-                  className="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1 self-start sm:self-auto shrink-0"
                 >
                   <span>Explore all hiring solutions</span> &rarr;
                 </Link>
@@ -1633,7 +1633,7 @@ Please connect with our team to discuss engagement models.`;
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 20 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              className="relative w-full max-w-xl rounded-3xl bg-bg-card border border-border-main p-6 sm:p-8 shadow-2xl z-10 my-8 overflow-hidden text-left"
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-bg-card border border-border-main p-5 sm:p-8 shadow-2xl z-10 my-8 text-left"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Subtle Atmospheric Glow inside Modal */}
