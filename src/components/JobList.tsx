@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { useState, useMemo, useEffect } from "react";
 import { Job } from "@/lib/getJobs";
+import { generateSmartJd } from "@/lib/generateSmartJd";
 
 export default function JobList({ 
   initialJobs,
@@ -31,7 +32,7 @@ export default function JobList({
   const [savedJobs, setSavedJobs] = useState<Record<string, boolean>>({});
   const [mobileDetailOpen, setMobileDetailOpen] = useState(Boolean(initialJobId));
   // Cache AI-generated JDs keyed by job id so we don't re-fetch on every click
-  const [aiJdCache, setAiJdCache] = useState<Record<string, string>>({});
+  const [aiJdCache, setAiJdCache] = useState<Record<string, { description: string; responsibilities?: string[] }>>({});
   const [aiJdLoading, setAiJdLoading] = useState(false);
 
   // Lock background scroll on mobile when detail modal is open
@@ -65,10 +66,16 @@ export default function JobList({
       .then(r => r.json())
       .then(data => {
         if (data.generated && data.description) {
-          setAiJdCache(prev => ({ ...prev, [selectedJobId]: data.description }));
+          setAiJdCache(prev => ({
+            ...prev,
+            [selectedJobId]: {
+              description: data.description,
+              responsibilities: Array.isArray(data.responsibilities) && data.responsibilities.length > 0 ? data.responsibilities : undefined,
+            }
+          }));
         }
       })
-      .catch(() => {}) // Fail silently — fallback text handles it
+      .catch(() => {}) // Fail silently — smart fallback handles it
       .finally(() => setAiJdLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedJobId]);
@@ -125,6 +132,26 @@ export default function JobList({
   const selectedJob = useMemo(() => {
     return filteredJobs.find((j) => j.id === selectedJobId) || filteredJobs[0] || initialJobs[0];
   }, [filteredJobs, selectedJobId, initialJobs]);
+
+  // Compute smart JD and responsibilities tailored to job title and sheet tags
+  const activeSmartData = useMemo(() => {
+    if (!selectedJob) return null;
+    return generateSmartJd(selectedJob);
+  }, [selectedJob]);
+
+  const activeDescription = useMemo(() => {
+    if (!selectedJob) return "";
+    if (selectedJob.description) return selectedJob.description;
+    if (aiJdCache[selectedJob.id]?.description) return aiJdCache[selectedJob.id].description;
+    return activeSmartData?.description || "";
+  }, [selectedJob, aiJdCache, activeSmartData]);
+
+  const activeResponsibilities = useMemo(() => {
+    if (selectedJob && aiJdCache[selectedJob.id]?.responsibilities && aiJdCache[selectedJob.id].responsibilities!.length > 0) {
+      return aiJdCache[selectedJob.id].responsibilities!;
+    }
+    return activeSmartData?.responsibilities || [];
+  }, [selectedJob, aiJdCache, activeSmartData]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -454,30 +481,22 @@ export default function JobList({
 
               {/* Job Overview */}
               <div className="space-y-3 text-sm text-text-body leading-relaxed border-t border-border-main pt-6">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading">About The Position</h4>
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading">About The Position</h4>
+                  {aiJdLoading && !selectedJob.description && (
+                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-brand-accent animate-pulse">
+                      <Sparkles size={12} /> Refining with AI…
+                    </span>
+                  )}
+                </div>
 
-                {/* Priority: Sheet JD → AI-generated → fallback */}
-                {selectedJob.description ? (
-                  <p className="whitespace-pre-line">{selectedJob.description}</p>
-                ) : aiJdLoading ? (
-                  <div className="flex items-center gap-2 text-xs text-text-body/60 animate-pulse">
-                    <Sparkles size={13} /> Generating job description…
-                  </div>
-                ) : aiJdCache[selectedJob.id] ? (
-                  <p>{aiJdCache[selectedJob.id]}</p>
-                ) : (
-                  <p>
-                    Step-Up Career is exclusively recruiting for the <strong className="text-text-heading">{selectedJob.title}</strong> role on behalf of a verified employer partner.
-                    We manage the complete hiring process — from application screening and shortlisting to interview scheduling and offer coordination — so you get faster responses with zero hassle.
-                  </p>
-                )}
+                <p className="whitespace-pre-line leading-relaxed">{activeDescription}</p>
 
                 <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Key Responsibilities</h4>
                 <ul className="space-y-1.5 list-disc list-inside text-xs text-text-body">
-                  <li>Deliver high-performance execution aligned with team targets and sprint deliverables.</li>
-                  <li>Collaborate with stakeholders and managers to optimize daily operational workflows.</li>
-                  <li>Uphold industry compliance, quality standards, and professional communication practices.</li>
-                  <li>Proactively identify process gaps and implement effective, scalable solutions.</li>
+                  {activeResponsibilities.map((item, idx) => (
+                    <li key={idx} className="leading-relaxed">{item}</li>
+                  ))}
                 </ul>
 
                 <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Why Apply Through Step-Up Career</h4>
@@ -608,30 +627,22 @@ export default function JobList({
 
             {/* Job Overview / Description */}
             <div className="space-y-3.5 text-sm text-text-body leading-relaxed border-t border-border-main pt-5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading">About The Position</h4>
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading">About The Position</h4>
+                {aiJdLoading && !selectedJob.description && (
+                  <span className="flex items-center gap-1.5 text-[11px] font-medium text-brand-accent animate-pulse">
+                    <Sparkles size={12} /> Refining with AI…
+                  </span>
+                )}
+              </div>
 
-              {/* Priority: Sheet JD → AI-generated → fallback */}
-              {selectedJob.description ? (
-                <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">{selectedJob.description}</p>
-              ) : aiJdLoading ? (
-                <div className="flex items-center gap-2 text-xs text-text-body/60 animate-pulse">
-                  <Sparkles size={13} /> Generating job description…
-                </div>
-              ) : aiJdCache[selectedJob.id] ? (
-                <p className="text-xs sm:text-sm leading-relaxed">{aiJdCache[selectedJob.id]}</p>
-              ) : (
-                <p className="text-xs sm:text-sm leading-relaxed">
-                  Step-Up Career is exclusively recruiting for the <strong className="text-text-heading">{selectedJob.title}</strong> role on behalf of a verified employer partner.
-                  We manage the complete hiring process — from application screening and shortlisting to interview scheduling and offer coordination — so you get faster responses with zero hassle.
-                </p>
-              )}
+              <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">{activeDescription}</p>
 
               <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Key Responsibilities</h4>
               <ul className="space-y-2 list-disc list-inside text-xs text-text-body">
-                <li>Deliver high-performance execution aligned with team targets and sprint deliverables.</li>
-                <li>Collaborate with stakeholders and managers to optimize daily operational workflows.</li>
-                <li>Uphold industry compliance, quality standards, and professional communication practices.</li>
-                <li>Proactively identify process gaps and implement effective, scalable solutions.</li>
+                {activeResponsibilities.map((item, idx) => (
+                  <li key={idx} className="leading-relaxed">{item}</li>
+                ))}
               </ul>
 
               <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Why Apply Through Step-Up Career</h4>
