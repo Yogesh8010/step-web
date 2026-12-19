@@ -83,7 +83,7 @@ export default function RootLayout({
     "image": "https://stepup-career.in/logo.png",
     "description": "Step-Up Career is a premier job consulting and recruitment platform in India offering verified job placements, IT staffing, non-IT hiring, and executive recruitment solutions.",
     "telephone": "+91 76973 34430",
-    "email": "jobs@stepup-career.in",
+    "email": "connect@stepup-career.in",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Jabalpur",

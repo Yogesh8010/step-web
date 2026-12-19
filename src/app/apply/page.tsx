@@ -2,13 +2,15 @@
 
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
-import { UploadCloud, Send, User, Mail, Phone, Briefcase, Award, ShieldCheck, CheckCircle } from "lucide-react";
+import { UploadCloud, Send, User, Mail, Phone, Briefcase, Award, ShieldCheck, CheckCircle, ArrowRight, MessageCircle } from "lucide-react";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 
 function ApplyForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [submittedInfo, setSubmittedInfo] = useState<{ name: string; role: string; whatsappUrl: string } | null>(null);
   const searchParams = useSearchParams();
   const roleFromUrl = searchParams.get("role") || "";
 
@@ -64,9 +66,69 @@ function ApplyForm() {
     } finally {
       setIsSubmitting(false);
       const whatsappMessage = `Hi Step-Up Career, I just submitted my application on the website.\nName: ${data.name || ""}\nRole Applied: ${data.role || ""}\nSkills: ${data.skills || ""}\nExperience: ${data.experience || ""}\n(I am attaching my resume here)`;
-      window.location.href = `https://wa.me/917697334430?text=${encodeURIComponent(whatsappMessage)}`;
+      const whatsappUrl = `https://wa.me/917697334430?text=${encodeURIComponent(whatsappMessage)}`;
+      setSubmittedInfo({
+        name: String(data.name || "Candidate"),
+        role: String(data.role || "Open Role"),
+        whatsappUrl,
+      });
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     }
   };
+
+  if (submittedInfo) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.35 }}
+        className="bg-bg-card p-6 sm:p-10 rounded-2xl border border-border-main shadow-sm text-center space-y-5"
+      >
+        <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 flex items-center justify-center mx-auto">
+          <CheckCircle size={28} />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-2xl font-extrabold text-text-heading font-heading">
+            Application Submitted!
+          </h2>
+          <p className="text-sm text-text-body max-w-md mx-auto leading-relaxed">
+            Thank you, <strong className="text-text-heading">{submittedInfo.name}</strong>. Your application for{" "}
+            <strong className="text-brand-accent">{submittedInfo.role}</strong> has been recorded.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <a
+            href={submittedInfo.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+          >
+            <MessageCircle size={16} />
+            <span>Open WhatsApp to Attach Resume</span>
+          </a>
+          <Link
+            href="/jobs"
+            className="w-full sm:w-auto px-6 py-3 bg-bg-main hover:bg-border-main border border-border-main text-text-heading font-semibold rounded-xl text-sm transition-colors flex items-center justify-center gap-1.5"
+          >
+            <span>Browse More Jobs</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setSubmittedInfo(null);
+            setFileName("");
+          }}
+          className="text-xs text-text-body hover:text-brand-accent underline cursor-pointer"
+        >
+          Submit another application
+        </button>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div 

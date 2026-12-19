@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, MapPin, Phone, Star, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, Phone, Star, ShieldCheck, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
+import { useState } from "react";
 
 function LinkedinIcon({ size = 16, className = "" }: { size?: number; className?: string }) {
   return (
@@ -27,11 +28,39 @@ function InstagramIcon({ size = 16, className = "" }: { size?: number; className
 
 export default function Footer() {
   const pathname = usePathname();
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "submitting" | "subscribed">("idle");
 
   const handleHomeClick = (e: React.MouseEvent) => {
     if (pathname === "/") {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newsletterEmail.trim();
+    if (!trimmed) return;
+
+    setNewsletterStatus("submitting");
+    try {
+      const GOOGLE_SCRIPT_URL = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL;
+      if (GOOGLE_SCRIPT_URL) {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            type: "newsletter",
+            email: trimmed,
+            source: "footer_newsletter",
+          }),
+        }).catch(() => {});
+      }
+    } finally {
+      setNewsletterStatus("subscribed");
+      setNewsletterEmail("");
     }
   };
 
@@ -61,20 +90,58 @@ export default function Footer() {
           {/* Newsletter */}
           <div className="space-y-3">
             <h4 className="text-text-heading font-semibold text-sm">Subscribe to our Newsletter</h4>
-            <form onSubmit={(e) => e.preventDefault()} className="flex flex-col sm:flex-row gap-2 max-w-sm">
-              <input 
-                type="email" 
-                placeholder="Enter your work email" 
-                className="w-full px-4 py-2.5 rounded-lg text-sm glass-input focus:outline-none focus:border-brand-accent transition-colors"
-                required
-              />
-              <button 
-                type="submit" 
-                className="px-4 py-2.5 bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold text-sm rounded-lg transition-colors whitespace-nowrap"
-              >
-                Subscribe
-              </button>
-            </form>
+            {newsletterStatus === "subscribed" ? (
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-semibold max-w-sm">
+                <CheckCircle2 size={15} className="shrink-0" />
+                <span>Subscribed! We&apos;ll share hiring &amp; AI data updates with you.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-2 max-w-sm">
+                <input 
+                  type="email" 
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Enter your work email" 
+                  className="w-full px-4 py-2.5 rounded-lg text-sm glass-input focus:outline-none focus:border-brand-accent transition-colors"
+                  required
+                />
+                <button 
+                  type="submit" 
+                  disabled={newsletterStatus === "submitting"}
+                  className="px-4 py-2.5 bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold text-sm rounded-lg transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                >
+                  {newsletterStatus === "submitting" ? "Saving..." : "Subscribe"}
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Direct Contact Info */}
+          <div className="space-y-2 pt-2 text-xs text-text-body">
+            <div className="flex items-center gap-2">
+              <Mail size={14} className="text-brand-accent shrink-0" />
+              <span>Clients &amp; Business: </span>
+              <a href="mailto:connect@stepup-career.in" className="font-semibold text-text-heading hover:text-brand-accent transition-colors">
+                connect@stepup-career.in
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail size={14} className="text-brand-accent shrink-0" />
+              <span>Careers &amp; HR: </span>
+              <a href="mailto:hr@stepup-career.in" className="font-semibold text-text-heading hover:text-brand-accent transition-colors">
+                hr@stepup-career.in
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <Phone size={14} className="text-brand-accent shrink-0" />
+              <a href="tel:+917697334430" className="font-semibold text-text-heading hover:text-brand-accent transition-colors">
+                +91 76973 34430
+              </a>
+              <span className="text-text-body/60">•</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={12} className="text-brand-accent" /> Jabalpur, M.P.
+              </span>
+            </div>
           </div>
         </div>
 

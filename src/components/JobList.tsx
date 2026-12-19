@@ -515,7 +515,7 @@ export default function JobList({
                   <CheckCircle size={14} /> Zero Candidate Fees Guarantee
                 </span>
                 <a 
-                  href="mailto:jobs@stepup-career.in?subject=Report Job Opening"
+                  href="mailto:hr@stepup-career.in?subject=Report Job Opening"
                   className="hover:text-red-500 transition-colors"
                 >
                   Report job
@@ -660,7 +660,7 @@ export default function JobList({
                 <CheckCircle size={14} /> Zero Candidate Fees Guarantee
               </span>
               <a 
-                href="mailto:jobs@stepup-career.in?subject=Report Job Opening"
+                href="mailto:hr@stepup-career.in?subject=Report Job Opening"
                 className="hover:text-red-500 transition-colors text-[11px]"
               >
                 Report job

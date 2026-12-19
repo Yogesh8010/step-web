@@ -47,7 +47,7 @@ export async function getJobs(): Promise<Job[]> {
   }
 
   try {
-    const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+    const res = await fetch(SHEET_CSV_URL, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error("Failed to fetch Google Sheet");
 
     const csvText = await res.text();
