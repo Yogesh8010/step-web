@@ -1,7 +1,6 @@
 "use client";
 
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { 
@@ -272,7 +271,6 @@ export default function PlatformPage() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }
