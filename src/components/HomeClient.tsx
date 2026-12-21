@@ -96,6 +96,9 @@ export default function HomeClient({ featuredJobs }: { featuredJobs: Job[] }) {
   }, []);
 
   // Project Configurator state
+  const [configVisitorType, setConfigVisitorType] = useState<"employer" | "candidate">("employer");
+  const [configCompanyName, setConfigCompanyName] = useState("");
+  const [configEmployerConfirmed, setConfigEmployerConfirmed] = useState(false);
   const [configService, setConfigService] = useState<"ai-data" | "recruitment">("ai-data");
   const [configSubtype, setConfigSubtype] = useState("Data Annotation & Labelling");
   const [configVolume, setConfigVolume] = useState("Pilot (<10k units / 1-5 roles)");
@@ -335,6 +338,7 @@ export default function HomeClient({ featuredJobs }: { featuredJobs: Job[] }) {
   const buildWhatsappConfiguratorUrl = () => {
     const text = `[Employer/Client Requirement Enquiry]
 Hi Step-Up Career, our organization would like to discuss requirements:
+- Company / Organization: ${configCompanyName.trim() || "Not specified"}
 - Pillar: ${configService === "ai-data" ? "AI Data Operations" : "Talent & Workforce Solutions"}
 - Focus Area: ${configSubtype}
 - Scope/Hiring Volume: ${configVolume}
@@ -342,6 +346,8 @@ Hi Step-Up Career, our organization would like to discuss requirements:
 Please connect with our team to discuss engagement models.`;
     return `https://wa.me/917697334430?text=${encodeURIComponent(text)}`;
   };
+
+  const canSubmitEmployerEnquiry = configCompanyName.trim().length >= 2 && configEmployerConfirmed;
 
   return (
     <>
@@ -1432,25 +1438,94 @@ Please connect with our team to discuss engagement models.`;
                 Are you an enterprise, HR manager, or project lead? Select your specifications below to receive an operational scope and estimated turnaround from our delivery team.
               </p>
 
-              {/* Job seeker redirect banner */}
-              <div className="p-3.5 rounded-xl bg-bg-main border border-border-main flex flex-col sm:flex-row items-center justify-between gap-3 mb-8 shadow-sm">
-                <div className="flex items-center gap-2.5 text-xs text-text-body">
-                  <span className="text-base">👤</span>
-                  <span><strong>Are you a candidate seeking a job?</strong> This form is for corporate employers only.</span>
-                </div>
-                <Link
-                  href="/jobs"
-                  className="w-full sm:w-auto px-4 py-2 rounded-lg bg-brand-accent/10 text-brand-accent hover:bg-brand-accent hover:text-white text-xs font-bold transition-all shrink-0 flex items-center justify-center gap-1"
+              {/* Role Selector: Prevent candidates from accidentally submitting employer enquiries */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                <button
+                  type="button"
+                  onClick={() => setConfigVisitorType("employer")}
+                  className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
+                    configVisitorType === "employer"
+                      ? "border-brand-accent bg-brand-accent/10 shadow-sm"
+                      : "border-border-main bg-bg-main hover:border-brand-accent/40"
+                  }`}
                 >
-                  <span>Browse Jobs &amp; Apply Free</span> &rarr;
-                </Link>
+                  <div className="w-9 h-9 rounded-lg bg-brand-accent/15 text-brand-accent flex items-center justify-center shrink-0">
+                    <Building2 size={18} />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-text-heading block">I am an Employer / Client</span>
+                    <span className="text-[11px] text-text-body">Looking to hire staff or outsource AI data</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setConfigVisitorType("candidate")}
+                  className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
+                    configVisitorType === "candidate"
+                      ? "border-emerald-500 bg-emerald-500/10 shadow-sm"
+                      : "border-border-main bg-bg-main hover:border-emerald-500/40"
+                  }`}
+                >
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                    <Briefcase size={18} />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-text-heading block">I am a Job Seeker / Candidate</span>
+                    <span className="text-[11px] text-text-body">Looking for a job &amp; want to apply free</span>
+                  </div>
+                </button>
               </div>
 
+              {configVisitorType === "candidate" ? (
+                <div className="p-6 sm:p-8 rounded-2xl bg-bg-main border border-emerald-500/30 text-center space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
+                    <Briefcase size={24} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-lg font-bold text-text-heading font-heading">
+                      Looking for a Job? Apply Directly Here
+                    </h3>
+                    <p className="text-xs sm:text-sm text-text-body max-w-md mx-auto">
+                      The enquiry form is only for companies hiring talent. As a candidate, browse our verified openings or submit your resume for free.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <Link
+                      href="/jobs"
+                      className="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-accent hover:bg-brand-accent-hover text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
+                    >
+                      <span>Browse Open Jobs</span>
+                      <ArrowRight size={15} />
+                    </Link>
+                    <Link
+                      href="/apply"
+                      className="w-full sm:w-auto px-6 py-3 rounded-xl bg-bg-card hover:bg-border-main border border-border-main text-text-heading font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
+                    >
+                      <span>Submit Resume Directly</span>
+                    </Link>
+                  </div>
+                </div>
+              ) : (
               <div className="space-y-6">
+                {/* 0. Company / Organization Name */}
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-text-heading block mb-2">
+                    1. Company / Organization Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={configCompanyName}
+                    onChange={(e) => setConfigCompanyName(e.target.value)}
+                    placeholder="e.g. Acme Electronics Pvt. Ltd."
+                    className="w-full px-4 py-3 rounded-xl bg-bg-main border border-border-main text-text-heading text-sm font-medium focus:outline-none focus:border-brand-accent"
+                  />
+                </div>
+
                 {/* 1. Pillar Selection */}
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-text-heading block mb-2">
-                    1. Select Service Pillar
+                    2. Select Service Pillar
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
@@ -1484,7 +1559,7 @@ Please connect with our team to discuss engagement models.`;
                 {/* 2. Specific Service Subtype */}
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-text-heading block mb-2">
-                    2. Specific Requirement Focus
+                    3. Specific Requirement Focus
                   </label>
                   <select
                     value={configSubtype}
@@ -1517,7 +1592,7 @@ Please connect with our team to discuss engagement models.`;
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold uppercase tracking-wider text-text-heading block mb-2">
-                      3. Project Scope / Volume
+                      4. Project Scope / Volume
                     </label>
                     <select
                       value={configVolume}
@@ -1532,7 +1607,7 @@ Please connect with our team to discuss engagement models.`;
 
                   <div>
                     <label className="text-xs font-bold uppercase tracking-wider text-text-heading block mb-2">
-                      4. Target Launch Timeline
+                      5. Target Launch Timeline
                     </label>
                     <select
                       value={configTimeline}
@@ -1546,24 +1621,52 @@ Please connect with our team to discuss engagement models.`;
                   </div>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="pt-4 border-t border-border-main/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="text-xs text-text-body text-center sm:text-left">
-                    <span className="font-semibold text-text-heading block">🏢 Corporate &amp; Client Enquiries Only</span>
-                    <span>Job seekers: please apply via our <Link href="/jobs" className="text-brand-accent hover:underline font-semibold">Job Board</Link></span>
-                  </div>
+                {/* Employer confirmation checkbox + Action Buttons */}
+                <div className="pt-4 border-t border-border-main/60 space-y-4">
+                  <label className="flex items-start gap-2.5 text-xs text-text-body cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={configEmployerConfirmed}
+                      onChange={(e) => setConfigEmployerConfirmed(e.target.checked)}
+                      className="mt-0.5 rounded border-border-main accent-brand-accent w-4 h-4 shrink-0 cursor-pointer"
+                    />
+                    <span>
+                      I confirm I represent a <strong className="text-text-heading">company / employer</strong> looking to hire staff or outsource an AI data project{" "}
+                      <span className="text-text-body/70">(not a job seeker applying for a job).</span>
+                    </span>
+                  </label>
 
-                  <a
-                    href={buildWhatsappConfiguratorUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-8 py-3.5 bg-brand-accent hover:bg-brand-accent-hover text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2"
-                  >
-                    <span>Submit Employer Enquiry via WhatsApp</span>
-                    <Send size={15} />
-                  </a>
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="text-xs text-text-body text-center sm:text-left">
+                      <span className="font-semibold text-text-heading block">🏢 Corporate &amp; Client Enquiries Only</span>
+                      <span>Job seekers: please apply via our <Link href="/jobs" className="text-brand-accent hover:underline font-semibold">Job Board</Link></span>
+                    </div>
+
+                    {canSubmitEmployerEnquiry ? (
+                      <a
+                        href={buildWhatsappConfiguratorUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto px-8 py-3.5 bg-brand-accent hover:bg-brand-accent-hover text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2"
+                      >
+                        <span>Submit Employer Enquiry via WhatsApp</span>
+                        <Send size={15} />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        title="Enter your company name and confirm you are an employer to continue"
+                        className="w-full sm:w-auto px-8 py-3.5 bg-border-main text-text-body font-bold rounded-xl text-sm flex items-center justify-center gap-2 opacity-60 cursor-not-allowed"
+                      >
+                        <span>Enter Company &amp; Confirm Above</span>
+                        <Send size={15} />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
