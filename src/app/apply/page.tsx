@@ -20,6 +20,7 @@ function ApplyForm() {
   const [fileName, setFileName] = useState("");
   const [selectedDomain, setSelectedDomain] = useState("");
   const [skillsText, setSkillsText] = useState("");
+  const [formError, setFormError] = useState("");
   const [submittedInfo, setSubmittedInfo] = useState<{ name: string; role: string; whatsappUrl: string } | null>(null);
   const searchParams = useSearchParams();
   const roleFromUrl = searchParams.get("role") || "";
@@ -35,11 +36,62 @@ function ApplyForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
+    setFormError("");
+
     const formData = new FormData(e.currentTarget);
+    const nameVal = String(formData.get("name") || "").trim();
+    const phoneRaw = String(formData.get("phone") || "").trim();
+    const emailVal = String(formData.get("email") || "").trim();
+    const roleVal = String(formData.get("role") || "").trim();
+    const skillsVal = String(formData.get("skills") || "").trim();
+    const currentLocVal = String(formData.get("currentLocation") || "").trim();
+    const preferredLocVal = String(formData.get("preferredLocation") || "").trim();
+
+    if (!/^[a-zA-Z\s.]{2,60}$/.test(nameVal)) {
+      setFormError("Please enter a valid Full Name (letters only, at least 2 characters).");
+      return;
+    }
+
+    const digitsOnly = phoneRaw.replace(/[\s\-()]/g, "");
+    const normalizedPhone = digitsOnly.startsWith("+91")
+      ? digitsOnly.slice(3)
+      : digitsOnly.startsWith("91") && digitsOnly.length === 12
+        ? digitsOnly.slice(2)
+        : digitsOnly;
+
+    if (!/^[6-9]\d{9}$/.test(normalizedPhone) || /^(\d)\1{9}$/.test(normalizedPhone)) {
+      setFormError("Please enter a valid 10-digit Indian mobile number (e.g. +91 98765 43210).");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(emailVal)) {
+      setFormError("Please enter a valid email address (e.g. name@gmail.com).");
+      return;
+    }
+
+    if (roleVal.length < 2 || !/[a-zA-Z]{2,}/.test(roleVal)) {
+      setFormError("Please enter a valid Role Applied For.");
+      return;
+    }
+
+    if (skillsVal.length < 2 || !/[a-zA-Z]{2,}/.test(skillsVal)) {
+      setFormError("Please enter valid Primary Skills (e.g. Python, SQL, BDM).");
+      return;
+    }
+
+    if (currentLocVal.length < 2 || !/[a-zA-Z]{2,}/.test(currentLocVal) || preferredLocVal.length < 2 || !/[a-zA-Z]{2,}/.test(preferredLocVal)) {
+      setFormError("Please enter valid city names for Current and Preferred Location.");
+      return;
+    }
+
     const fileInput = document.getElementById("resume") as HTMLInputElement;
     const file = fileInput?.files?.[0];
+    if (file && file.size > 5 * 1024 * 1024) {
+      setFormError("Resume file size must be 5MB or less.");
+      return;
+    }
+
+    setIsSubmitting(true);
 
     // Convert resume file to base64 so Apps Script can save it to Google Drive
     let fileBase64 = "";
@@ -433,7 +485,12 @@ function ApplyForm() {
           </div>
         </div>
 
-        <div className="pt-2">
+        <div className="pt-2 space-y-3">
+          {formError && (
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-semibold">
+              {formError}
+            </div>
+          )}
           <button 
             type="submit" 
             disabled={isSubmitting}
