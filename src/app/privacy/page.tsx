@@ -67,7 +67,7 @@ export default function PrivacyPage() {
               <h2 className="text-lg font-bold text-text-heading font-heading mb-2">6. Your Rights</h2>
               <p className="text-sm leading-relaxed">
                 You may request access to, correction of, or deletion of your personal data at any time by contacting us at{" "}
-                <a href="mailto:jobs@stepup-career.in" className="text-brand-accent hover:underline">jobs@stepup-career.in</a>. 
+                <a href="mailto:hr@stepup-career.in" className="text-brand-accent hover:underline">hr@stepup-career.in</a>. 
                 We will respond within 15 business days.
               </p>
             </section>
@@ -84,7 +84,8 @@ export default function PrivacyPage() {
               <p className="text-sm leading-relaxed">
                 For any privacy-related questions or data requests, contact:<br />
                 <strong className="text-text-heading">Step-Up Career</strong><br />
-                Email: <a href="mailto:jobs@stepup-career.in" className="text-brand-accent hover:underline">jobs@stepup-career.in</a><br />
+                Careers &amp; HR: <a href="mailto:hr@stepup-career.in" className="text-brand-accent hover:underline">hr@stepup-career.in</a><br />
+                Business &amp; Clients: <a href="mailto:connect@stepup-career.in" className="text-brand-accent hover:underline">connect@stepup-career.in</a><br />
                 Phone: <a href="tel:+917697334430" className="text-brand-accent hover:underline">+91 76973 34430</a><br />
                 Address: Jabalpur, Madhya Pradesh, India — 482001
               </p>

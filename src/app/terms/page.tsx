@@ -41,7 +41,7 @@ export default function TermsPage() {
               <p className="text-sm leading-relaxed">
                 Step-Up Career does not charge any fee to candidates for job applications, resume review, or placement services. 
                 Any service claiming to represent Step-Up Career and charging candidates is not authorised by us. 
-                Report such incidents to <a href="mailto:jobs@stepup-career.in" className="text-brand-accent hover:underline">jobs@stepup-career.in</a>.
+                Report such incidents to <a href="mailto:hr@stepup-career.in" className="text-brand-accent hover:underline">hr@stepup-career.in</a>.
               </p>
             </section>
 
@@ -99,7 +99,8 @@ export default function TermsPage() {
               <p className="text-sm leading-relaxed">
                 For any queries related to these Terms:<br />
                 <strong className="text-text-heading">Step-Up Career</strong><br />
-                Email: <a href="mailto:jobs@stepup-career.in" className="text-brand-accent hover:underline">jobs@stepup-career.in</a><br />
+                Careers &amp; HR: <a href="mailto:hr@stepup-career.in" className="text-brand-accent hover:underline">hr@stepup-career.in</a><br />
+                Business &amp; Clients: <a href="mailto:connect@stepup-career.in" className="text-brand-accent hover:underline">connect@stepup-career.in</a><br />
                 Phone: <a href="tel:+917697334430" className="text-brand-accent hover:underline">+91 76973 34430</a>
               </p>
             </section>

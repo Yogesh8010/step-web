@@ -294,9 +294,23 @@ export default function JobList({
           </div>
 
           {filteredJobs.length === 0 ? (
-            <div className="bg-bg-card border border-border-main rounded-xl p-10 text-center">
-              <p className="text-base font-bold text-text-heading mb-1">No jobs found</p>
-              <p className="text-xs text-text-body">Try refining your search terms or clearing location filters.</p>
+            <div className="bg-bg-card border border-border-main rounded-xl p-10 text-center space-y-2">
+              <p className="text-base font-bold text-text-heading">
+                {initialJobs.length === 0 ? "No active openings right now" : "No jobs found"}
+              </p>
+              <p className="text-xs text-text-body">
+                {initialJobs.length === 0 ? (
+                  <>
+                    Send your resume directly to{" "}
+                    <a href="mailto:hr@stepup-career.in" className="text-brand-accent font-semibold hover:underline">
+                      hr@stepup-career.in
+                    </a>{" "}
+                    and our team will reach out.
+                  </>
+                ) : (
+                  "Try refining your search terms or clearing location filters."
+                )}
+              </p>
             </div>
           ) : (
             filteredJobs.map((job) => {

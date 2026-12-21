@@ -12,38 +12,13 @@ export interface Job {
   description?: string; // Optional: full JD from Google Sheet "Description" column
 }
 
-// Fallback data if the Google Sheet isn't linked yet or fails
-const fallbackJobs: Job[] = [
-  {
-    id: "1",
-    title: "Senior Full Stack Developer",
-    company: "TechNova Solutions",
-    location: "Bangalore, India (Hybrid)",
-    type: "Full-Time",
-    salary: "18L - 25L",
-    posted: "2 days ago",
-    tags: ["React", "Node.js", "MongoDB"],
-    description: "",
-  },
-  {
-    id: "2",
-    title: "B2B Sales Executive",
-    company: "GrowthX Media",
-    location: "Mumbai, India",
-    type: "Full-Time",
-    salary: "6L - 9L",
-    posted: "5 hours ago",
-    tags: ["Sales", "B2B", "Communication"],
-    description: "",
-  }
-];
-
+// Return empty list if Google Sheet isn't linked yet or fails so fake sample jobs are never shown
 export async function getJobs(): Promise<Job[]> {
   const SHEET_CSV_URL = process.env.NEXT_PUBLIC_GOOGLE_SHEET_CSV_URL;
 
   if (!SHEET_CSV_URL) {
-    console.log("No Google Sheet CSV URL provided. Using fallback data.");
-    return fallbackJobs;
+    console.log("No Google Sheet CSV URL provided.");
+    return [];
   }
 
   try {
@@ -71,11 +46,11 @@ export async function getJobs(): Promise<Job[]> {
           }));
           resolve(parsedJobs);
         },
-        error: () => resolve(fallbackJobs),
+        error: () => resolve([]),
       });
     });
   } catch (error) {
     console.error("Error fetching jobs from sheet:", error);
-    return fallbackJobs;
+    return [];
   }
 }
