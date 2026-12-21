@@ -38,13 +38,26 @@ function ApplyForm() {
       });
     }
 
+    const candidateId = `SUC-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
     const data = {
+      candidateId,
       name: formData.get("name"),
       phone: formData.get("phone"),
       email: formData.get("email"),
       role: formData.get("role"),
+      qualification: formData.get("qualification"),
       experience: formData.get("experience"),
+      domain: formData.get("domain"),
       skills: formData.get("skills"),
+      currentLocation: formData.get("currentLocation"),
+      preferredLocation: formData.get("preferredLocation"),
+      currentCtc: formData.get("currentCtc"),
+      expectedCtc: formData.get("expectedCtc"),
+      noticePeriod: formData.get("noticePeriod"),
+      candidateStatus: "New",
+      lastContacted: "",
+      suitableRoles: formData.get("role"),
       fileName: file?.name || "",
       fileBase64,
       fileMimeType,
@@ -65,7 +78,7 @@ function ApplyForm() {
       console.warn("Application submission error:", error);
     } finally {
       setIsSubmitting(false);
-      const whatsappMessage = `Hi Step-Up Career, I just submitted my application on the website.\nName: ${data.name || ""}\nRole Applied: ${data.role || ""}\nSkills: ${data.skills || ""}\nExperience: ${data.experience || ""}\n(I am attaching my resume here)`;
+      const whatsappMessage = `Hi Step-Up Career, I just submitted my application on the website.\nCandidate ID: ${data.candidateId}\nName: ${data.name || ""}\nRole Applied: ${data.role || ""}\nQualification: ${data.qualification || ""}\nDomain: ${data.domain || ""}\nExperience: ${data.experience || ""}\nSkills: ${data.skills || ""}\nCurrent / Preferred Location: ${data.currentLocation || ""} -> ${data.preferredLocation || ""}\nCurrent / Expected CTC: ${data.currentCtc || "N/A"} -> ${data.expectedCtc || ""}\nNotice Period: ${data.noticePeriod || ""}\n(I am attaching my resume here)`;
       const whatsappUrl = `https://wa.me/917697334430?text=${encodeURIComponent(whatsappMessage)}`;
       setSubmittedInfo({
         name: String(data.name || "Candidate"),
@@ -179,18 +192,42 @@ function ApplyForm() {
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-heading flex items-center gap-1.5">
-            <Briefcase size={14} className="text-brand-accent" /> Role Applied For
-          </label>
-          <input 
-            type="text" 
-            name="role" 
-            defaultValue={roleFromUrl} 
-            placeholder="e.g. Full Stack Developer" 
-            className="w-full px-4 py-2.5 rounded-lg glass-input text-sm" 
-            required 
-          />
+        <div className="grid md:grid-cols-2 gap-5">
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading flex items-center gap-1.5">
+              <Briefcase size={14} className="text-brand-accent" /> Role Applied For
+            </label>
+            <input 
+              type="text" 
+              name="role" 
+              defaultValue={roleFromUrl} 
+              placeholder="e.g. Full Stack Developer" 
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm" 
+              required 
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading flex items-center gap-1.5">
+              <Award size={14} className="text-brand-accent" /> Highest Qualification
+            </label>
+            <select
+              name="qualification"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm bg-bg-main"
+              required
+            >
+              <option value="">Select Qualification</option>
+              <option value="B.Tech / B.E.">B.Tech / B.E.</option>
+              <option value="BCA / MCA">BCA / MCA</option>
+              <option value="B.Sc / M.Sc">B.Sc / M.Sc</option>
+              <option value="B.Com / M.Com">B.Com / M.Com</option>
+              <option value="BBA / MBA">BBA / MBA</option>
+              <option value="BA / MA">BA / MA</option>
+              <option value="Diploma / ITI">Diploma / ITI</option>
+              <option value="12th / Undergraduate">12th / Undergraduate</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-5">
@@ -205,23 +242,114 @@ function ApplyForm() {
             >
               <option value="">Select Experience</option>
               <option value="Fresher">Fresher (0 Years)</option>
-              <option value="1-3 Years">1 - 3 Years</option>
-              <option value="3-5 Years">3 - 5 Years</option>
-              <option value="5+ Years">5+ Years</option>
+              <option value="1-3 Years">Experienced (1 - 3 Years)</option>
+              <option value="3-5 Years">Experienced (3 - 5 Years)</option>
+              <option value="5+ Years">Experienced (5+ Years)</option>
             </select>
           </div>
-          
+
           <div className="space-y-2">
             <label className="text-xs font-bold uppercase tracking-wider text-text-heading flex items-center gap-1.5">
-              <Award size={14} className="text-brand-accent" /> Primary Skills
+              <Briefcase size={14} className="text-brand-accent" /> Primary Domain
             </label>
-            <input 
-              type="text" 
-              name="skills" 
-              placeholder="e.g. React, Node.js, Sales" 
-              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm" 
-              required 
+            <select
+              name="domain"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm bg-bg-main"
+              required
+            >
+              <option value="">Select Domain</option>
+              <option value="IT">IT / Software / Tech</option>
+              <option value="Non-IT">Non-IT (Sales, BPO, Operations, Retail)</option>
+              <option value="AI Data">AI Data Operations / Annotation</option>
+              <option value="Manufacturing / EMS">Manufacturing / EMS / Engineering</option>
+              <option value="Finance / Accounts">Finance / Accounts</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-xs font-bold uppercase tracking-wider text-text-heading flex items-center gap-1.5">
+            <Award size={14} className="text-brand-accent" /> Primary Skills
+          </label>
+          <input 
+            type="text" 
+            name="skills" 
+            placeholder="e.g. Python, SQL, Sales, Excel" 
+            className="w-full px-4 py-2.5 rounded-lg glass-input text-sm" 
+            required 
+          />
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading">
+              Current Location (City)
+            </label>
+            <input
+              type="text"
+              name="currentLocation"
+              placeholder="e.g. Jabalpur, Pune, Delhi"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm"
+              required
             />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading">
+              Preferred Location
+            </label>
+            <input
+              type="text"
+              name="preferredLocation"
+              placeholder="e.g. Bangalore, Remote, Any"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-5">
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading">
+              Current CTC
+            </label>
+            <input
+              type="text"
+              name="currentCtc"
+              placeholder="e.g. Fresher / 3.5 LPA"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading">
+              Expected CTC
+            </label>
+            <input
+              type="text"
+              name="expectedCtc"
+              placeholder="e.g. 4.5 LPA / As per norms"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-text-heading">
+              Notice Period
+            </label>
+            <select
+              name="noticePeriod"
+              className="w-full px-4 py-2.5 rounded-lg glass-input text-sm bg-bg-main"
+              required
+            >
+              <option value="">Select Availability</option>
+              <option value="Immediate">Immediate Joiner</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+              <option value="60+ Days">60+ Days</option>
+            </select>
           </div>
         </div>
 
