@@ -7,12 +7,31 @@ import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
+const DOMAIN_SKILL_SUGGESTIONS: Record<string, string[]> = {
+  IT: ["Java", "Python", "SQL", "React", "Node.js", "SAP", "HTML/CSS", "AWS", "QA Testing"],
+  "Non-IT": ["BDM", "Inside Sales", "Field Sales", "Lead Generation", "Customer Support", "CRM", "MS Excel", "Operations"],
+  "AI Data": ["Data Annotation", "Bounding Box", "NLP Tagging", "RLHF Evaluation", "Quality Assurance", "Audio/Video QA", "Excel"],
+  "Manufacturing / EMS": ["SMT Line", "PCB Assembly", "CNC Operation", "Quality Control", "EHS Safety", "Plant Maintenance", "Inventory"],
+  "Finance / Accounts": ["Tally", "GST Filing", "Bookkeeping", "Bank Reconciliation", "Invoicing", "TDS", "MS Excel", "SAP FICO"],
+};
+
 function ApplyForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [selectedDomain, setSelectedDomain] = useState("");
+  const [skillsText, setSkillsText] = useState("");
   const [submittedInfo, setSubmittedInfo] = useState<{ name: string; role: string; whatsappUrl: string } | null>(null);
   const searchParams = useSearchParams();
   const roleFromUrl = searchParams.get("role") || "";
+
+  const handleAddSkill = (skill: string) => {
+    const existing = skillsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (existing.some((s) => s.toLowerCase() === skill.toLowerCase())) return;
+    setSkillsText(existing.length > 0 ? `${existing.join(", ")}, ${skill}` : skill);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -254,6 +273,8 @@ function ApplyForm() {
             </label>
             <select
               name="domain"
+              value={selectedDomain}
+              onChange={(e) => setSelectedDomain(e.target.value)}
               className="w-full px-4 py-2.5 rounded-lg glass-input text-sm bg-bg-main"
               required
             >
@@ -274,10 +295,41 @@ function ApplyForm() {
           <input 
             type="text" 
             name="skills" 
-            placeholder="e.g. Python, SQL, Sales, Excel" 
+            value={skillsText}
+            onChange={(e) => setSkillsText(e.target.value)}
+            placeholder="e.g. Python, SQL, BDM, Java, SAP, Excel" 
             className="w-full px-4 py-2.5 rounded-lg glass-input text-sm" 
             required 
           />
+          {selectedDomain && DOMAIN_SKILL_SUGGESTIONS[selectedDomain] && (
+            <div className="pt-1 space-y-1.5">
+              <span className="text-[11px] text-text-body/80 block">
+                Suggested skills for <strong className="text-text-heading">{selectedDomain}</strong> (click to add):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {DOMAIN_SKILL_SUGGESTIONS[selectedDomain].map((skill) => {
+                  const isAdded = skillsText
+                    .split(",")
+                    .map((s) => s.trim().toLowerCase())
+                    .includes(skill.toLowerCase());
+                  return (
+                    <button
+                      key={skill}
+                      type="button"
+                      onClick={() => handleAddSkill(skill)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                        isAdded
+                          ? "bg-brand-accent text-white border-brand-accent"
+                          : "bg-bg-main hover:border-brand-accent text-text-heading border-border-main"
+                      }`}
+                    >
+                      {isAdded ? `✓ ${skill}` : `+ ${skill}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="grid md:grid-cols-2 gap-5">
