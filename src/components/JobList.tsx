@@ -504,14 +504,18 @@ export default function JobList({
                   )}
                 </div>
 
-                <p className="whitespace-pre-line leading-relaxed">{activeDescription}</p>
+                <p className="whitespace-pre-line break-words leading-relaxed">{activeDescription}</p>
 
-                <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Key Responsibilities</h4>
-                <ul className="space-y-1.5 list-disc list-inside text-xs text-text-body">
-                  {activeResponsibilities.map((item, idx) => (
-                    <li key={idx} className="leading-relaxed">{item}</li>
-                  ))}
-                </ul>
+                {!selectedJob.description && activeResponsibilities.length > 0 && (
+                  <>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Key Responsibilities</h4>
+                    <ul className="space-y-1.5 list-disc list-inside text-xs text-text-body">
+                      {activeResponsibilities.map((item, idx) => (
+                        <li key={idx} className="leading-relaxed">{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
 
                 <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Why Apply Through Step-Up Career</h4>
                 <ul className="space-y-1.5 list-disc list-inside text-xs text-text-body">
@@ -546,7 +550,7 @@ export default function JobList({
 
       {/* Mobile Detail Drawer/Modal with Full JD */}
       {mobileDetailOpen && selectedJob && (
-        <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-bg-main animate-in fade-in duration-200">
+        <div className="fixed inset-0 h-[100dvh] z-50 lg:hidden flex flex-col bg-bg-main animate-in fade-in duration-200 overflow-hidden">
           {/* Top Sticky Bar */}
           <div className="sticky top-0 z-20 bg-bg-card/95 backdrop-blur border-b border-border-main px-4 py-3 flex items-center justify-between">
             <button 
@@ -583,7 +587,7 @@ export default function JobList({
           </div>
 
           {/* Scrollable Complete JD Body */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 pb-32 overscroll-contain">
+          <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-6 pb-32 overscroll-contain">
             {/* Header inside details */}
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-accent mb-2">
@@ -650,14 +654,18 @@ export default function JobList({
                 )}
               </div>
 
-              <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line">{activeDescription}</p>
+              <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words">{activeDescription}</p>
 
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Key Responsibilities</h4>
-              <ul className="space-y-2 list-disc list-inside text-xs text-text-body">
-                {activeResponsibilities.map((item, idx) => (
-                  <li key={idx} className="leading-relaxed">{item}</li>
-                ))}
-              </ul>
+              {!selectedJob.description && activeResponsibilities.length > 0 && (
+                <>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Key Responsibilities</h4>
+                  <ul className="space-y-2 list-disc list-inside text-xs text-text-body">
+                    {activeResponsibilities.map((item, idx) => (
+                      <li key={idx} className="leading-relaxed">{item}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
 
               <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading pt-2">Why Apply Through Step-Up Career</h4>
               <ul className="space-y-2 list-disc list-inside text-xs text-text-body">
